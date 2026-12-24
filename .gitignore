@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+artifacts/
+
+# Test and benchmark output
+TestResults/
+coverage/
+BenchmarkDotNet.Artifacts/
+
+# NuGet
+*.nupkg
+*.snupkg
+
+# IDE and local settings
+.vs/
+.vscode/
+.idea/
+*.user
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
