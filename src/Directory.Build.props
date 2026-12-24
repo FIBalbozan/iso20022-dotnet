@@ -1,0 +1,13 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>FIBalbozan</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/FIBalbozan/iso20022-dotnet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/FIBalbozan/iso20022-dotnet</RepositoryUrl>
+  </PropertyGroup>
+</Project>

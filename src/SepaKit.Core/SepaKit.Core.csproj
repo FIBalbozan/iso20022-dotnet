@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>SepaKit</RootNamespace>
+    <Description>Domain primitives for ISO 20022 (SEPA) messages: IBAN, BIC, currency and money.</Description>
+  </PropertyGroup>
+
+</Project>
