@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!-- Test-only packages. The libraries depend on nothing but the BCL. -->
+  <ItemGroup>
+    <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
+    <!-- The last CsCheck release that supports net8.0. -->
+    <PackageVersion Include="CsCheck" Version="4.9.1" />
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
+    <!-- Replaces the vulnerable 10.0.14 that coverlet.MTP depends on (GHSA-jhxf-6qff-p2jg). -->
+    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+</Project>
