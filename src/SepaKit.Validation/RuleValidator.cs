@@ -28,7 +28,7 @@ public sealed class RuleValidator<T>
     }
 
     private static ValidationIssue AddLineNumber(ValidationIssue issue, ValidationContext context) =>
-        issue is { LineNumber: null, XPath: { } xpath } && context.LineNumbers.TryGetValue(xpath, out var line)
-            ? issue with { LineNumber = line }
+        issue is { LineNumber: null, XPath: { } xpath }
+            ? issue with { LineNumber = context.FindLineNumber(xpath) }
             : issue;
 }

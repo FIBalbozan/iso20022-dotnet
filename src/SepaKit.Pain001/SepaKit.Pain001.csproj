@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Builds, writes, parses and validates ISO 20022 pain.001 messages (SEPA credit transfer initiation).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SepaKit.Validation/SepaKit.Validation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../../schemas/pain.001.001.03.xsd" LogicalName="pain.001.001.03.xsd" />
+  </ItemGroup>
+
+</Project>

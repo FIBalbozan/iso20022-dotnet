@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Keep the official schemas exactly as published.
+schemas/*.xsd -text
