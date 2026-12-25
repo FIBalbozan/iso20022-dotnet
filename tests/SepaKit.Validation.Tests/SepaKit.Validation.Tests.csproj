@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/SepaKit.Validation/SepaKit.Validation.csproj" />
+  </ItemGroup>
+
+</Project>

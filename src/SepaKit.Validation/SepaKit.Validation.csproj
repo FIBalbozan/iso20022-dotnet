@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Rule engine and XML schema validation for ISO 20022 (SEPA) messages.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SepaKit.Core/SepaKit.Core.csproj" />
+  </ItemGroup>
+
+</Project>
