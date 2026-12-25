@@ -30,7 +30,7 @@ public class RuleValidatorTests
             Issue("A") with { XPath = "/known", LineNumber = 99 },
             Issue("A"),
         ]));
-        var context = new ValidationContext { LineNumbers = new Dictionary<string, int> { ["/known"] = 7 } };
+        var context = new ValidationContext { FindLineNumber = xpath => xpath == "/known" ? 7 : null };
 
         validator.Validate("message", context).Issues.Select(issue => issue.LineNumber)
             .ShouldBe([7, null, 99, null]);

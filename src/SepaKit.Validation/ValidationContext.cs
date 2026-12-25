@@ -1,5 +1,3 @@
-using System.Collections.ObjectModel;
-
 namespace SepaKit.Validation;
 
 /// <summary>What a rule can use besides the message itself.</summary>
@@ -9,8 +7,8 @@ public sealed class ValidationContext
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
 
     /// <summary>
-    /// The line of each element, by <see cref="ValidationIssue.XPath"/>. Empty if the message was not
-    /// read from XML. It is used to add line numbers to the issues that rules return.
+    /// Finds the line of an element by its <see cref="ValidationIssue.XPath"/>, or returns null if it
+    /// is not known. It is only called for issues, to add the line numbers that rules leave out.
     /// </summary>
-    public IReadOnlyDictionary<string, int> LineNumbers { get; init; } = ReadOnlyDictionary<string, int>.Empty;
+    public Func<string, int?> FindLineNumber { get; init; } = static _ => null;
 }
