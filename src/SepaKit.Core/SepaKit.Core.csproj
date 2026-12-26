@@ -5,4 +5,8 @@
     <Description>Domain primitives for ISO 20022 (SEPA) messages: IBAN, BIC, currency and money.</Description>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Include="../Shared/MessageNamespace.cs" Link="Shared/MessageNamespace.cs" />
+  </ItemGroup>
+
 </Project>
