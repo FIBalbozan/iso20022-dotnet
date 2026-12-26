@@ -9,5 +9,15 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/FIBalbozan/iso20022-dotnet</PackageProjectUrl>
     <RepositoryUrl>https://github.com/FIBalbozan/iso20022-dotnet</RepositoryUrl>
+    <PackageReleaseNotes>https://github.com/FIBalbozan/iso20022-dotnet/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    <PackageTags>iso20022;sepa;payments;banking;iban;pain.001;camt.053</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Lets users of the packages step into the source code. -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
 </Project>
