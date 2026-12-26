@@ -12,7 +12,7 @@ namespace SepaKit.Camt053;
 /// </para>
 /// <para>
 /// The version is detected from the XML namespace. The reader does not check whether the content makes
-/// sense. Elements that are not part of the model are ignored.
+/// sense; use <see cref="Camt053Validator"/> for that. Elements that are not part of the model are ignored.
 /// </para>
 /// <para>
 /// All reading methods throw a <see cref="MessageFormatException"/> if the text is not a supported camt.053
