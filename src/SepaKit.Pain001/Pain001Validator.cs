@@ -43,7 +43,7 @@ public sealed class Pain001Validator
 
     /// <summary>Checks an XML document against the schema and, if it follows the schema, against the rules.</summary>
     /// <remarks>
-    /// The document is loaded into memory and the stream is left open. Problems in the document never
+    /// The version is detected from the XML namespace. The document is loaded into memory and the stream is left open. Problems in the document never
     /// cause an exception.
     /// </remarks>
     public ValidationResult Validate(Stream xml)
@@ -55,7 +55,7 @@ public sealed class Pain001Validator
         xml.CopyTo(buffer);
 
         buffer.Position = 0;
-        var schemaResult = Schemas.GetValidator(Pain001Version.V03).Validate(buffer);
+        var schemaResult = Schemas.Validator.Validate(buffer);
         if (!schemaResult.IsValid)
         {
             return schemaResult;

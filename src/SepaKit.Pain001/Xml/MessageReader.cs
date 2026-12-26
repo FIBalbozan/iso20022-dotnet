@@ -64,8 +64,7 @@ internal static class MessageReader
     }
 
     private static bool IsSupported(XName root) =>
-        root.LocalName == "Document"
-        && Enum.GetValues<Pain001Version>().Any(version => Schemas.GetNamespace(version) == root.NamespaceName);
+        root.LocalName == "Document" && Schemas.IsSupported(root.NamespaceName);
 
     private static PaymentBatch ReadBatch(ElementReader batch)
     {
@@ -79,7 +78,7 @@ internal static class MessageReader
             DeclaredControlSum = batch.Optional("CtrlSum")?.Convert(XmlConvert.ToDecimal),
             ServiceLevel = ReadCode(paymentType, "SvcLvl"),
             CategoryPurpose = ReadCode(paymentType, "CtgyPurp"),
-            RequestedExecutionDate = batch.Required("ReqdExctnDt").Convert(XmlDate.Parse),
+            RequestedExecutionDate = ReadExecutionDate(batch.Required("ReqdExctnDt")),
             Debtor = ReadParty(batch.Required("Dbtr")),
             DebtorAccount = ReadAccount(batch.Required("DbtrAcct")),
             DebtorAgent = ReadAgent(batch.Required("DbtrAgt")),
@@ -111,6 +110,18 @@ internal static class MessageReader
         };
     }
 
+    // Version 03 has only a date. Since version 09 it is either a date or a date with a time. The model has
+    // no time, because SEPA does not use it, so DtTm is not marked as read and will be reported.
+    private static DateOnly ReadExecutionDate(ElementReader date)
+    {
+        if (date.Peek("DtTm") is { } dateTime)
+        {
+            return date.Convert(_ => DateOnly.FromDateTime(IsoDateTime.Parse(dateTime).LocalTime));
+        }
+
+        return (date.Optional("Dt") ?? date).Convert(XmlDate.Parse);
+    }
+
     private static Money ReadAmount(ElementReader amount)
     {
         var instructed = amount.Optional("InstdAmt")
@@ -123,7 +134,7 @@ internal static class MessageReader
     private static Bic? ReadAgent(ElementReader agent)
     {
         var institution = agent.Required("FinInstnId");
-        if (institution.Optional("BIC") is { } bic)
+        if ((institution.Optional("BIC") ?? institution.Optional("BICFI")) is { } bic)
         {
             return bic.Convert(Bic.Parse);
         }

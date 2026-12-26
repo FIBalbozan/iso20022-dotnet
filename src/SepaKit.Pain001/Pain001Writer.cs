@@ -27,6 +27,6 @@ public static class Pain001Writer
             NewLineHandling = NewLineHandling.Entitize,
         };
         using var writer = XmlWriter.Create(stream, settings);
-        new MessageWriter(writer, Schemas.GetNamespace(version)).Write(message);
+        new MessageWriter(writer, version).Write(message);
     }
 }
