@@ -15,6 +15,9 @@ public sealed record TransactionDetails
     /// <summary>The reference that the debtor assigned for the creditor (<c>Refs/EndToEndId</c>).</summary>
     public string? EndToEndId { get; init; }
 
+    /// <summary>The unique reference of the payment at all banks (<c>Refs/UETR</c>, since version 08).</summary>
+    public string? Uetr { get; init; }
+
     /// <summary>The reference that the first bank assigned (<c>Refs/TxId</c>).</summary>
     public string? TransactionId { get; init; }
 
@@ -24,8 +27,14 @@ public sealed record TransactionDetails
     /// <summary>The reference that the bank of the account assigned (<c>Refs/AcctSvcrRef</c>).</summary>
     public string? ServicerReference { get; init; }
 
-    /// <summary>The amount of the transaction (<c>AmtDtls/TxAmt/Amt</c>).</summary>
+    /// <summary>The amount of the transaction (<c>Amt</c> since version 08, otherwise <c>AmtDtls/TxAmt/Amt</c>).</summary>
     public Money? Amount { get; init; }
+
+    /// <summary>
+    /// Whether money was received or paid, or null if the message only says it for the whole entry
+    /// (<c>CdtDbtInd</c>, since version 08).
+    /// </summary>
+    public CreditDebit? Direction { get; init; }
 
     /// <summary>The party that pays (<c>RltdPties/Dbtr</c>).</summary>
     public TransactionParty? Debtor { get; init; }

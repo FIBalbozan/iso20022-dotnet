@@ -23,9 +23,12 @@ internal static class StatementMapper
     {
         var account = statement.Required("Acct");
         var period = statement.Optional("FrToDt");
+        var pagination = statement.Optional("StmtPgntn");
         return new StatementHeader
         {
             Id = statement.RequiredText("Id"),
+            PageNumber = pagination?.Required("PgNb").Convert(ParseInteger),
+            IsLastPage = pagination?.Required("LastPgInd").Convert(XmlConvert.ToBoolean),
             ElectronicSequenceNumber = statement.Optional("ElctrncSeqNb")?.Convert(XmlConvert.ToDecimal),
             LegalSequenceNumber = statement.Optional("LglSeqNb")?.Convert(XmlConvert.ToDecimal),
             CreatedAt = statement.Optional("CreDtTm")?.Convert(IsoDateTime.Parse),
@@ -42,6 +45,8 @@ internal static class StatementMapper
     public static StatementEntry ReadEntry(ElementReader entry, AccountId statementAccount)
     {
         var direction = ReadDirection(entry);
+        var status = entry.Required("Sts");
+        var proprietaryStatus = status.OptionalText("Prtry");
         var isReversal = entry.Optional("RvslInd")?.Convert(XmlConvert.ToBoolean) ?? false;
         return new StatementEntry
         {
@@ -49,7 +54,10 @@ internal static class StatementMapper
             Amount = ReadMoney(entry.Required("Amt")),
             Direction = direction,
             IsReversal = isReversal,
-            Status = entry.RequiredText("Sts"),
+
+            // The status is a text in version 02, and an element with a code since version 08.
+            Status = proprietaryStatus is null ? status.OptionalText("Cd") ?? status.Text : null,
+            ProprietaryStatus = proprietaryStatus,
             BookingDate = ReadOptionalDate(entry, "BookgDt"),
             ValueDate = ReadOptionalDate(entry, "ValDt"),
             ServicerReference = entry.OptionalText("AcctSvcrRef"),
@@ -80,9 +88,11 @@ internal static class StatementMapper
     private static TransactionDetails ReadTransaction(
         ElementReader details,
         AccountId statementAccount,
-        CreditDebit direction,
+        CreditDebit entryDirection,
         bool isReversal)
     {
+        var direction = details.Optional("CdtDbtInd") is null ? (CreditDebit?)null : ReadDirection(details);
+        var amount = details.Optional("Amt") ?? details.Optional("AmtDtls")?.Optional("TxAmt")?.Required("Amt");
         var references = details.Optional("Refs");
         var debtor = ReadParty(details, "Dbtr");
         var creditor = ReadParty(details, "Cdtr");
@@ -92,13 +102,15 @@ internal static class StatementMapper
             PaymentInformationId = references?.OptionalText("PmtInfId"),
             InstructionId = references?.OptionalText("InstrId"),
             EndToEndId = references?.OptionalText("EndToEndId"),
+            Uetr = references?.OptionalText("UETR"),
             TransactionId = references?.OptionalText("TxId"),
             MandateId = references?.OptionalText("MndtId"),
             ServicerReference = references?.OptionalText("AcctSvcrRef"),
-            Amount = details.Optional("AmtDtls")?.Optional("TxAmt")?.Required("Amt") is { } amount ? ReadMoney(amount) : null,
+            Amount = amount is null ? null : ReadMoney(amount),
+            Direction = direction,
             Debtor = debtor,
             Creditor = creditor,
-            Counterparty = FindCounterparty(debtor, creditor, statementAccount, direction, isReversal),
+            Counterparty = FindCounterparty(debtor, creditor, statementAccount, direction ?? entryDirection, isReversal),
             Purpose = details.Optional("Purp")?.OptionalText("Cd"),
             Remittance = details.Optional("RmtInf") is { } remittance ? ReadRemittance(remittance) : null,
             ReturnReason = details.Optional("RtrInf")?.Optional("Rsn")?.OptionalText("Cd"),
@@ -126,11 +138,16 @@ internal static class StatementMapper
     private static TransactionParty? ReadParty(ElementReader details, string role)
     {
         var parties = details.Optional("RltdPties");
+        var element = parties?.Optional(role);
+
+        // Since version 08 the party is wrapped in an element that says whether it is a bank.
+        var bank = element?.Optional("Agt");
+        var person = element?.Optional("Pty") ?? element;
         var party = new TransactionParty
         {
-            Name = parties?.Optional(role)?.OptionalText("Nm"),
+            Name = (bank?.Required("FinInstnId") ?? person)?.OptionalText("Nm"),
             Account = parties?.Optional(role + "Acct") is { } account ? ReadAccount(account) : null,
-            Agent = ReadAgent(details.Optional("RltdAgts")?.Optional(role + "Agt")),
+            Agent = ReadAgent(details.Optional("RltdAgts")?.Optional(role + "Agt")) ?? ReadAgent(bank),
         };
         return party == new TransactionParty() ? null : party;
     }
@@ -172,8 +189,11 @@ internal static class StatementMapper
             : AccountId.FromOther(id.Required("Othr").RequiredText("Id"));
     }
 
-    private static Bic? ReadAgent(ElementReader? agent) =>
-        agent?.Required("FinInstnId").Optional("BIC")?.Convert(Bic.Parse);
+    private static Bic? ReadAgent(ElementReader? agent)
+    {
+        var institution = agent?.Required("FinInstnId");
+        return (institution?.Optional("BIC") ?? institution?.Optional("BICFI"))?.Convert(Bic.Parse);
+    }
 
     private static Money ReadMoney(ElementReader amount) =>
         amount.Convert(text => new Money(

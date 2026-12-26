@@ -9,7 +9,7 @@ public sealed record MessageHeader
     /// <summary>When the message was created (<c>CreDtTm</c>).</summary>
     public required IsoDateTime CreatedAt { get; init; }
 
-    /// <summary>The number of this page, if the bank splits statements over several messages (<c>MsgPgntn/PgNb</c>).</summary>
+    /// <summary>The number of this page, if the bank splits a statement over several messages (<c>MsgPgntn/PgNb</c>).</summary>
     public int? PageNumber { get; init; }
 
     /// <summary>Whether this is the last page (<c>MsgPgntn/LastPgInd</c>).</summary>

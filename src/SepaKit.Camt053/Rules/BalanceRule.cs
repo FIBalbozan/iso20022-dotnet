@@ -14,14 +14,16 @@ internal sealed class BalanceRule : IStatementRule
     private sealed class Check(BookedBalances? balances) : StatementCheck
     {
         private decimal _sum;
-        private bool _hasOtherCurrency;
+        private bool _isNotCheckable;
 
         public override IEnumerable<ValidationIssue> CheckEntry(StatementEntry entry, string xpath)
         {
+            // Nobody but the bank knows whether an entry with its own status is booked.
+            _isNotCheckable |= entry.Status is null;
             if (entry.Status == EntryStatuses.Booked)
             {
                 _sum += entry.SignedAmount;
-                _hasOtherCurrency |= entry.Amount.Currency != balances?.Currency;
+                _isNotCheckable |= entry.Amount.Currency != balances?.Currency;
             }
 
             return [];
@@ -29,7 +31,7 @@ internal sealed class BalanceRule : IStatementRule
 
         public override IEnumerable<ValidationIssue> Complete()
         {
-            if (balances is null || _hasOtherCurrency)
+            if (balances is null || _isNotCheckable)
             {
                 yield break;
             }

@@ -11,8 +11,8 @@ public static class Camt053RuleCodes
     public const string Balance = "BAL-001";
 
     /// <summary>
-    /// The statement has what <see cref="Balance"/> needs: one opening balance, one closing balance and one
-    /// currency. Reported as a warning, because it is normal if a statement is split over several messages.
+    /// The statement has what <see cref="Balance"/> needs: one opening balance, one closing balance, one
+    /// currency and no status that the bank defined itself. Reported as a warning, because it is normal if a statement is split over several messages.
     /// </summary>
     public const string BalanceNotCheckable = "BAL-002";
 

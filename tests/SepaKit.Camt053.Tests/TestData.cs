@@ -5,6 +5,7 @@ namespace SepaKit.Camt053.Tests;
 internal static class TestData
 {
     public const string ValidFixture = "valid/camt.053.001.02.xml";
+    public const string ValidFixture08 = "valid/camt.053.001.08.xml";
     public const string Namespace = "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02";
 
     public static Stream OpenFixture(string name) =>

@@ -18,13 +18,21 @@ internal sealed class BalanceNotCheckableRule : IStatementRule
 
         public override IEnumerable<ValidationIssue> CheckEntry(StatementEntry entry, string xpath)
         {
-            if (currency is null || _isReported || entry.Status != EntryStatuses.Booked || entry.Amount.Currency == currency)
+            // One reason per statement is enough.
+            if (problem is not null || _isReported)
             {
                 return [];
             }
 
-            _isReported = true;
-            return [Issue("A booked entry has another currency than the balances.", xpath + "/Amt")];
+            var issue = entry switch
+            {
+                { Status: null } => Issue("The bank defined the status of an entry itself.", xpath + "/Sts"),
+                { Status: EntryStatuses.Booked } when entry.Amount.Currency != currency =>
+                    Issue("A booked entry has another currency than the balances.", xpath + "/Amt"),
+                _ => null,
+            };
+            _isReported = issue is not null;
+            return issue is null ? [] : [issue];
         }
 
         public override IEnumerable<ValidationIssue> Complete() => problem is null ? [] : [Issue(problem, statementPath)];
