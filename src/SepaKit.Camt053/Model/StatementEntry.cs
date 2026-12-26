@@ -21,8 +21,13 @@ public sealed record StatementEntry
     /// </summary>
     public bool IsReversal { get; init; }
 
-    /// <summary>The status, for example <see cref="EntryStatuses.Booked"/> (<c>Sts</c>).</summary>
-    public required string Status { get; init; }
+    /// <summary>
+    /// The status, for example <see cref="EntryStatuses.Booked"/>, or null if the bank uses its own status (<c>Sts</c>).
+    /// </summary>
+    public string? Status { get; init; }
+
+    /// <summary>The status that the bank defined itself (<c>Sts/Prtry</c>, since version 08).</summary>
+    public string? ProprietaryStatus { get; init; }
 
     /// <summary>The booking day. If the message has a time as well, it is left out (<c>BookgDt</c>).</summary>
     public DateOnly? BookingDate { get; init; }

@@ -11,7 +11,8 @@ namespace SepaKit.Camt053;
 /// The reader is not thread-safe.
 /// </para>
 /// <para>
-/// The version is detected from the XML namespace. The reader does not check whether the content makes
+/// Versions 02 and 08 (<c>camt.053.001.02</c> and <c>camt.053.001.08</c>) are supported. The version is
+/// detected from the XML namespace. The reader does not check whether the content makes
 /// sense; use <see cref="Camt053Validator"/> for that. Elements that are not part of the model are ignored.
 /// </para>
 /// <para>

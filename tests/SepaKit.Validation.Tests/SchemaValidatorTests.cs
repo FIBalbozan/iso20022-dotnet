@@ -147,6 +147,22 @@ public class SchemaValidatorTests
         Should.Throw<XmlSchemaException>(() => new SchemaValidator(ToStream(
             """<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="A" type="Missing"/></xs:schema>""")));
 
+    [Fact]
+    public void Constructor_NoSchema_Throws() =>
+        Should.Throw<ArgumentException>(() => new SchemaValidator());
+
+    [Fact]
+    public void Validate_SeveralSchemas_NamespaceSelectsSchema()
+    {
+        var newSchema = Schema.Replace("urn:test", "urn:new", StringComparison.Ordinal)
+            .Replace("Quantity", "Count", StringComparison.Ordinal);
+        var validator = new SchemaValidator(ToStream(Schema), ToStream(newSchema));
+
+        validator.Validate(ToStream("""<Order xmlns="urn:test"><Item><Quantity>1</Quantity></Item></Order>""")).IsValid.ShouldBeTrue();
+        validator.Validate(ToStream("""<Order xmlns="urn:new"><Item><Count>1</Count></Item></Order>""")).IsValid.ShouldBeTrue();
+        validator.Validate(ToStream("""<Order xmlns="urn:new"><Item><Quantity>1</Quantity></Item></Order>""")).IsValid.ShouldBeFalse();
+    }
+
     private static IReadOnlyList<ValidationIssue> Validate(string xml)
     {
         using var stream = ToStream(xml);

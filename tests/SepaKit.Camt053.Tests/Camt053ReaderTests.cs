@@ -125,6 +125,47 @@ public class Camt053ReaderTests
         entries[3].Transactions.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void Read_Version08_ReturnsTheSameAsVersion02() =>
+        ReadAll(TestData.ReadFixture(TestData.ValidFixture08)).ShouldBe(ReadAll(TestData.ReadFixture()));
+
+    [Fact]
+    public void Read_ElementsAddedInVersion08_AreInTheModel()
+    {
+        var xml = TestData.ReadFixture(TestData.ValidFixture08);
+        xml = Insert(xml, after: "<Id>STMT-1</Id>", "<StmtPgntn><PgNb>2</PgNb><LastPgInd>false</LastPgInd></StmtPgntn>");
+        xml = Insert(xml, after: "<EndToEndId>INVOICE-1</EndToEndId>", "<UETR>3f0c2f5e-1b7a-4c3e-9d2a-0123456789ab</UETR>");
+        xml = Insert(xml, after: "</Refs>", "<Amt Ccy=\"EUR\">999.00</Amt><CdtDbtInd>DBIT</CdtDbtInd>");
+        xml = xml.Replace("<Cd>PDNG</Cd>", "<Prtry>LATER</Prtry>", StringComparison.Ordinal);
+        Camt053Validator.Create(rules => rules.Disable(Camt053RuleCodes.BalanceNotCheckable))
+            .Validate(TestData.ToStream(xml)).Issues.ShouldBeEmpty();
+
+        var (header, entries) = ReadAll(xml).First();
+
+        header.PageNumber.ShouldBe(2);
+        header.IsLastPage.ShouldBe(false);
+        var transaction = entries[0].Transactions[0];
+        transaction.Uetr.ShouldBe("3f0c2f5e-1b7a-4c3e-9d2a-0123456789ab");
+        transaction.Amount.ShouldBe(new Money(999m, CurrencyCode.Eur));
+        transaction.Direction.ShouldBe(CreditDebit.Debit);
+        transaction.Counterparty.ShouldBe(transaction.Creditor);
+        entries[3].Status.ShouldBeNull();
+        entries[3].ProprietaryStatus.ShouldBe("LATER");
+    }
+
+    [Fact]
+    public void Read_PartyIsABank_HasNameAndBic()
+    {
+        var xml = System.Text.RegularExpressions.Regex.Replace(
+            TestData.ReadFixture(TestData.ValidFixture08),
+            @"<Pty>\s*<Nm>Supplier One</Nm>\s*</Pty>",
+            "<Agt><FinInstnId><BICFI>ABNANL2A</BICFI><Nm>Example Bank</Nm></FinInstnId></Agt>");
+        Camt053Validator.Create().Validate(TestData.ToStream(xml)).Issues.ShouldBeEmpty();
+
+        ReadAll(xml).First().Entries[1].Transactions[0].Counterparty
+            .ShouldBe(new TransactionParty { Name = "Example Bank", Agent = Bic.Parse("ABNANL2A") });
+    }
+
     [Theory]
     [InlineData("CRDT", "DE89370400440532013000", "NL91ABNA0417164300", "Creditor")]
     [InlineData("DBIT", "NL91ABNA0417164300", "DE89370400440532013000", "Debtor")]
@@ -275,6 +316,21 @@ public class Camt053ReaderTests
         }
 
         stream.CanRead.ShouldBeTrue();
+    }
+
+    private static string Insert(string xml, string after, string text)
+    {
+        var index = xml.IndexOf(after, StringComparison.Ordinal);
+        index.ShouldBeGreaterThan(0);
+        return xml.Insert(index + after.Length, text);
+    }
+
+    private static List<(StatementHeader Header, EquatableList<StatementEntry> Entries)> ReadAll(string xml)
+    {
+        using var reader = Camt053Reader.Create(TestData.ToStream(xml));
+        return reader.ReadStatements()
+            .Select(statement => (statement.Header, (EquatableList<StatementEntry>)[.. statement.ReadEntries()]))
+            .ToList();
     }
 
     private static List<StatementEntry> ReadFirstStatement()

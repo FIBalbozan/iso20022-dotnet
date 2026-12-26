@@ -6,6 +6,15 @@ public sealed record StatementHeader
     /// <summary>The identification of the statement (<c>Id</c>).</summary>
     public required string Id { get; init; }
 
+    /// <summary>
+    /// The number of this page, if the bank splits the statement (<c>StmtPgntn/PgNb</c>, since version 08).
+    /// See also <see cref="MessageHeader.PageNumber"/>.
+    /// </summary>
+    public int? PageNumber { get; init; }
+
+    /// <summary>Whether this is the last page (<c>StmtPgntn/LastPgInd</c>, since version 08).</summary>
+    public bool? IsLastPage { get; init; }
+
     /// <summary>The number of the electronic statement (<c>ElctrncSeqNb</c>).</summary>
     public decimal? ElectronicSequenceNumber { get; init; }
 

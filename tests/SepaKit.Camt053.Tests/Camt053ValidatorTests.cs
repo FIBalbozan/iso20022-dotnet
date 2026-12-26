@@ -9,8 +9,29 @@ public class Camt053ValidatorTests
 
     private static readonly Camt053Validator Validator = Camt053Validator.Create();
 
+    [Theory]
+    [InlineData(TestData.ValidFixture)]
+    [InlineData(TestData.ValidFixture08)]
+    public void Validate_ValidFile_HasNoIssues(string fixture) => Validate(TestData.ReadFixture(fixture)).ShouldBeEmpty();
+
     [Fact]
-    public void Validate_ValidFile_HasNoIssues() => Validate(TestData.ReadFixture()).ShouldBeEmpty();
+    public void Validate_Version08_ChecksBalance() =>
+        Validate(TestData.ReadFixture(TestData.ValidFixture08).Replace("849.50", "849.05", StringComparison.Ordinal))
+            .ShouldHaveSingleItem().Code.ShouldBe(Camt053RuleCodes.Balance);
+
+    [Fact]
+    public void Balance_StatusDefinedByBank_IsOnlyAWarning()
+    {
+        var xml = TestData.ReadFixture(TestData.ValidFixture08);
+        var changed = xml.Replace("<Cd>BOOK</Cd>", "<Prtry>DONE</Prtry>", StringComparison.Ordinal);
+
+        var issue = Validate(changed).ShouldHaveSingleItem();
+
+        issue.Severity.ShouldBe(ValidationSeverity.Warning);
+        issue.Code.ShouldBe(Camt053RuleCodes.BalanceNotCheckable);
+        issue.XPath.ShouldBe(Statement + "/Ntry/Sts");
+        issue.LineNumber.ShouldBe(TestData.LineOf(xml, "<Sts>"));
+    }
 
     [Fact]
     public void Validate_WrongContent_ReportsRulesWithLineNumbers()

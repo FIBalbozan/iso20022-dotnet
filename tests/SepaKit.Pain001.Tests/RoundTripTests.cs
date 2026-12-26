@@ -110,27 +110,35 @@ public class RoundTripTests
 
     private static Gen<string?> OptionalCode => Optional(Gen.OneOfConst("SEPA", "SALA"));
 
-    [Fact]
-    public void ParseOfWrite_ReturnsEqualMessage() =>
-        Messages.Sample(message => Pain001Parser.Parse(TestData.Write(message)) == message, iter: 1000);
+    [Theory]
+    [InlineData(Pain001Version.V03)]
+    [InlineData(Pain001Version.V09)]
+    public void ParseOfWrite_ReturnsEqualMessage(Pain001Version version) =>
+        Messages.Sample(message => Pain001Parser.Parse(TestData.Write(message, version)) == message, iter: 1000);
 
-    [Fact]
-    public void Write_AnyMessage_FollowsSchema()
+    [Theory]
+    [InlineData(Pain001Version.V03, "pain.001.001.03.xsd")]
+    [InlineData(Pain001Version.V09, "pain.001.001.09.xsd")]
+    public void Write_AnyMessage_FollowsSchema(Pain001Version version, string schemaName)
     {
-        using var schema = typeof(Pain001Message).Assembly.GetManifestResourceStream("pain.001.001.03.xsd")!;
+        using var schema = typeof(Pain001Message).Assembly.GetManifestResourceStream(schemaName)!;
         var validator = new Validation.SchemaValidator(schema);
 
         Messages.Sample(
-            message => validator.Validate(TestData.Write(message)).Issues.ShouldBeEmpty(),
+            message => validator.Validate(TestData.Write(message, version)).Issues.ShouldBeEmpty(),
             iter: 1000);
     }
 
-    [Fact]
-    public void WriteOfParse_ReturnsSameXml()
+    [Theory]
+    [InlineData("valid/pain.001.001.03.xml", Pain001Version.V03)]
+    [InlineData("valid/pain.001.001.09.xml", Pain001Version.V09)]
+    [InlineData("valid/pain.001.001.03.xml", Pain001Version.V09, "valid/pain.001.001.09.xml")]
+    [InlineData("valid/pain.001.001.09.xml", Pain001Version.V03, "valid/pain.001.001.03.xml")]
+    public void WriteOfParse_ReturnsXmlOfTheVersion(string fixture, Pain001Version version, string? expectedFixture = null)
     {
-        using var expected = new StreamReader(TestData.OpenFixture("valid/pain.001.001.03.xml"));
-        using var source = TestData.OpenFixture("valid/pain.001.001.03.xml");
-        using var actual = new StreamReader(TestData.Write(Pain001Parser.Parse(source)));
+        using var expected = new StreamReader(TestData.OpenFixture(expectedFixture ?? fixture));
+        using var source = TestData.OpenFixture(fixture);
+        using var actual = new StreamReader(TestData.Write(Pain001Parser.Parse(source), version));
 
         actual.ReadToEnd().ShouldBe(expected.ReadToEnd().TrimEnd());
     }

@@ -10,8 +10,31 @@ public class Pain001ValidatorTests
 
     private static readonly Pain001Validator Validator = Pain001Validator.Create(timeProvider: TestData.Clock);
 
+    [Theory]
+    [InlineData("valid/pain.001.001.03.xml")]
+    [InlineData("valid/pain.001.001.09.xml")]
+    public void Validate_ValidFile_HasNoIssues(string fixture) => ValidateFixture(fixture).ShouldBeEmpty();
+
     [Fact]
-    public void Validate_ValidFile_HasNoIssues() => ValidateFixture("valid/pain.001.001.03.xml").ShouldBeEmpty();
+    public void Validate_ElementOfOtherVersion_IsSchemaViolation()
+    {
+        var issue = ValidateVersion09("<BICFI>COBADEFFXXX</BICFI>", "<BIC>COBADEFFXXX</BIC>")[0];
+
+        issue.Code.ShouldBe(SchemaIssueCodes.SchemaViolation);
+        issue.XPath.ShouldBe(Root + "/PmtInf/DbtrAgt/FinInstnId/BIC");
+    }
+
+    [Theory]
+    [InlineData("<Dt>2030-01-16</Dt>", "<DtTm>2030-01-16T10:00:00</DtTm>", "/PmtInf/ReqdExctnDt/DtTm")]
+    [InlineData("INVOICE-1</EndToEndId>", "INVOICE-1</EndToEndId><UETR>3f0c2f5e-1b7a-4c3e-9d2a-0123456789ab</UETR>", "/PmtInf/CdtTrfTxInf/PmtId/UETR")]
+    public void Validate_NewElementThatIsNotInTheModel_IsAWarning(string oldText, string newText, string xpath)
+    {
+        var issue = ValidateVersion09(oldText, newText).ShouldHaveSingleItem();
+
+        issue.Severity.ShouldBe(ValidationSeverity.Warning);
+        issue.Code.ShouldBe(Pain001RuleCodes.UnreadElement);
+        issue.XPath.ShouldBe(Root + xpath);
+    }
 
     [Fact]
     public void Validate_WrongContent_ReportsRulesWithLineNumbers() =>
@@ -124,6 +147,15 @@ public class Pain001ValidatorTests
         });
 
         remaining.ShouldBe(0);
+    }
+
+    private static IReadOnlyList<ValidationIssue> ValidateVersion09(string oldText, string newText)
+    {
+        using var reader = new StreamReader(TestData.OpenFixture("valid/pain.001.001.09.xml"));
+        var xml = reader.ReadToEnd();
+        xml.ShouldContain(oldText);
+        var changed = xml.Replace(oldText, newText, StringComparison.Ordinal);
+        return Validator.Validate(new MemoryStream(Encoding.UTF8.GetBytes(changed))).Issues;
     }
 
     private static IReadOnlyList<ValidationIssue> ValidateFixture(string name)

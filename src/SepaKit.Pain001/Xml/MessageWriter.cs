@@ -3,13 +3,15 @@ using System.Xml;
 
 namespace SepaKit.Pain001.Xml;
 
-/// <summary>Writes the model as <c>pain.001.001.03</c>. The order of the elements is defined by the schema.</summary>
-internal sealed class MessageWriter(XmlWriter writer, string xmlNamespace)
+/// <summary>Writes the model as XML. The order of the elements is defined by the schema.</summary>
+internal sealed class MessageWriter(XmlWriter writer, Pain001Version version)
 {
+    private readonly string _namespace = Schemas.GetNamespace(version);
+
     public void Write(Pain001Message message)
     {
         writer.WriteStartDocument();
-        writer.WriteStartElement("Document", xmlNamespace);
+        writer.WriteStartElement("Document", _namespace);
         Element("CstmrCdtTrfInitn", () =>
         {
             Element("GrpHdr", () =>
@@ -38,7 +40,7 @@ internal sealed class MessageWriter(XmlWriter writer, string xmlNamespace)
         OptionalText("NbOfTxs", batch.DeclaredTransactionCount is { } count ? Format(count) : null);
         OptionalText("CtrlSum", Format(batch.DeclaredControlSum));
         WritePaymentType(batch.ServiceLevel, batch.CategoryPurpose);
-        Text("ReqdExctnDt", batch.RequestedExecutionDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        WriteExecutionDate(batch.RequestedExecutionDate);
         WriteParty("Dbtr", batch.Debtor);
         WriteAccount("DbtrAcct", batch.DebtorAccount);
         WriteDebtorAgent(batch.DebtorAgent);
@@ -61,7 +63,7 @@ internal sealed class MessageWriter(XmlWriter writer, string xmlNamespace)
         WritePaymentType(transfer.ServiceLevel, transfer.CategoryPurpose);
         Element("Amt", () =>
         {
-            writer.WriteStartElement("InstdAmt", xmlNamespace);
+            writer.WriteStartElement("InstdAmt", _namespace);
             writer.WriteAttributeString("Ccy", transfer.Amount.Currency.Value);
             writer.WriteString(Format(transfer.Amount.Amount));
             writer.WriteEndElement();
@@ -70,7 +72,7 @@ internal sealed class MessageWriter(XmlWriter writer, string xmlNamespace)
         WriteParty("UltmtDbtr", transfer.UltimateDebtor);
         if (transfer.CreditorAgent is { } agent)
         {
-            Element("CdtrAgt", () => Element("FinInstnId", () => Text("BIC", agent.Value)));
+            Element("CdtrAgt", () => Element("FinInstnId", () => WriteBic(agent)));
         }
 
         WriteParty("Cdtr", transfer.Creditor);
@@ -79,6 +81,21 @@ internal sealed class MessageWriter(XmlWriter writer, string xmlNamespace)
         WriteCode("Purp", transfer.Purpose);
         WriteRemittance(transfer.Remittance);
     }
+
+    private void WriteExecutionDate(DateOnly date)
+    {
+        var text = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        if (version == Pain001Version.V03)
+        {
+            Text("ReqdExctnDt", text);
+        }
+        else
+        {
+            Element("ReqdExctnDt", () => Text("Dt", text));
+        }
+    }
+
+    private void WriteBic(Bic bic) => Text(version == Pain001Version.V03 ? "BIC" : "BICFI", bic.Value);
 
     private void WritePaymentType(string? serviceLevel, string? categoryPurpose)
     {
@@ -104,7 +121,7 @@ internal sealed class MessageWriter(XmlWriter writer, string xmlNamespace)
             }
             else
             {
-                Text("BIC", bic.Value);
+                WriteBic(bic);
             }
         }));
 
@@ -221,12 +238,12 @@ internal sealed class MessageWriter(XmlWriter writer, string xmlNamespace)
 
     private void Element(string name, Action writeContent)
     {
-        writer.WriteStartElement(name, xmlNamespace);
+        writer.WriteStartElement(name, _namespace);
         writeContent();
         writer.WriteEndElement();
     }
 
-    private void Text(string name, string value) => writer.WriteElementString(name, xmlNamespace, value);
+    private void Text(string name, string value) => writer.WriteElementString(name, _namespace, value);
 
     private void OptionalText(string name, string? value)
     {

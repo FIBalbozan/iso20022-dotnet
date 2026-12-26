@@ -40,7 +40,7 @@ public sealed class Camt053Validator
     /// The document. It is read twice, so the stream must support seeking. It is left open.
     /// </param>
     /// <remarks>
-    /// Only one entry is in memory at a time. Problems in the document never cause an exception.
+    /// The version is detected from the XML namespace. Only one entry is in memory at a time. Problems in the document never cause an exception.
     /// </remarks>
     /// <exception cref="ArgumentException">
     /// The stream does not support seeking. Copy it to a file or a <see cref="MemoryStream"/> first.
@@ -54,7 +54,7 @@ public sealed class Camt053Validator
         }
 
         var start = xml.Position;
-        var schemaResult = Schemas.GetValidator(Camt053Version.V02).Validate(xml);
+        var schemaResult = Schemas.Validator.Validate(xml);
         if (!schemaResult.IsValid)
         {
             return schemaResult;
