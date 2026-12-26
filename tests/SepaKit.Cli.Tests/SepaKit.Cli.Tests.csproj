@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/SepaKit.Cli/SepaKit.Cli.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="../SepaKit.Pain001.Tests/Fixtures/**/*.xml" LinkBase="Fixtures/pain.001" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../SepaKit.Camt053.Tests/Fixtures/**/*.xml" LinkBase="Fixtures/camt.053" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

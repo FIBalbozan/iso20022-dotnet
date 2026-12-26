@@ -8,12 +8,14 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/SepaKit.Camt053/SepaKit.Camt053.csproj" />
+    <Project Path="src/SepaKit.Cli/SepaKit.Cli.csproj" />
     <Project Path="src/SepaKit.Core/SepaKit.Core.csproj" />
     <Project Path="src/SepaKit.Pain001/SepaKit.Pain001.csproj" />
     <Project Path="src/SepaKit.Validation/SepaKit.Validation.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SepaKit.Camt053.Tests/SepaKit.Camt053.Tests.csproj" />
+    <Project Path="tests/SepaKit.Cli.Tests/SepaKit.Cli.Tests.csproj" />
     <Project Path="tests/SepaKit.Core.Tests/SepaKit.Core.Tests.csproj" />
     <Project Path="tests/SepaKit.Pain001.Tests/SepaKit.Pain001.Tests.csproj" />
     <Project Path="tests/SepaKit.Validation.Tests/SepaKit.Validation.Tests.csproj" />
