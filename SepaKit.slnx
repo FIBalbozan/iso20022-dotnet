@@ -6,6 +6,9 @@
     <File Path="global.json" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/SepaKit.Benchmarks/SepaKit.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/SepaKit.Sample/SepaKit.Sample.csproj" />
   </Folder>

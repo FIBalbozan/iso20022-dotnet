@@ -3,8 +3,9 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
-  <!-- Test-only packages. The libraries depend on nothing but the BCL. -->
+  <!-- Packages for tests and benchmarks. The libraries depend on nothing but the BCL. -->
   <ItemGroup>
+    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
     <!-- The last CsCheck release that supports net8.0. -->
     <PackageVersion Include="CsCheck" Version="4.9.1" />

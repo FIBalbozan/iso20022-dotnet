@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- CA1001: BenchmarkDotNet does not dispose benchmark classes, and memory streams do not need it. -->
+    <NoWarn>$(NoWarn);CA1001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/SepaKit.Camt053/SepaKit.Camt053.csproj" />
+    <ProjectReference Include="../../src/SepaKit.Pain001/SepaKit.Pain001.csproj" />
+  </ItemGroup>
+
+</Project>
