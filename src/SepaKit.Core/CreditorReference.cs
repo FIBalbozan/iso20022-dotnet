@@ -1,4 +1,4 @@
-namespace SepaKit.Pain001;
+namespace SepaKit;
 
 /// <summary>A reference that the creditor assigned, so that the payment can be matched automatically.</summary>
 /// <param name="Value">The reference (<c>Ref</c>).</param>

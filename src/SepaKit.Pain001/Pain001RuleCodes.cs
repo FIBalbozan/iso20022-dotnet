@@ -3,7 +3,7 @@ using SepaKit.Validation;
 namespace SepaKit.Pain001;
 
 /// <summary>
-/// The codes of the built-in rules. Pass one to <see cref="RuleSet{T}.Disable"/> to switch the rule off.
+/// The codes of the built-in rules. Pass one to <see cref="RuleSet{TRule}.Disable"/> to switch the rule off.
 /// </summary>
 public static class Pain001RuleCodes
 {

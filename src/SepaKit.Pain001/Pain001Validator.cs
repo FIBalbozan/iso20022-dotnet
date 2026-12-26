@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using SepaKit.Pain001.Rules;
 using SepaKit.Pain001.Xml;
+using SepaKit.Shared;
 using SepaKit.Validation;
 
 namespace SepaKit.Pain001;
@@ -24,7 +25,7 @@ public sealed class Pain001Validator
     /// <param name="configure">Adds your own rules or disables built-in ones. See <see cref="Pain001RuleCodes"/>.</param>
     /// <param name="timeProvider">The clock and time zone for "today", or null for those of the system.</param>
     public static Pain001Validator Create(
-        Action<RuleSet<Pain001Message>>? configure = null,
+        Action<RuleSet<IValidationRule<Pain001Message>>>? configure = null,
         TimeProvider? timeProvider = null)
     {
         var rules = BuiltInRules.Create();
@@ -85,10 +86,10 @@ public sealed class Pain001Validator
             ]);
         }
 
-        var index = new DocumentIndex(root);
-        var context = new ValidationContext { TimeProvider = _timeProvider, FindLineNumber = index.FindLineNumber };
+        var lines = new LineNumberIndex(root, MessageReader.RootPath);
+        var context = new ValidationContext { TimeProvider = _timeProvider, FindLineNumber = lines.Find };
         return new ValidationResult(
-            _rules.Validate(message, context).Issues.Concat(index.FindUnread(visited).Select(CreateUnreadIssue)));
+            _rules.Validate(message, context).Issues.Concat(UnreadElements.Find(root, visited).Select(CreateUnreadIssue)));
     }
 
     private static ValidationIssue CreateUnreadIssue(XElement element) =>
@@ -97,7 +98,7 @@ public sealed class Pain001Validator
             Pain001RuleCodes.UnreadElement,
             $"The element '{element.Name.LocalName}' is not part of the model. Only the schema was checked.")
         {
-            XPath = ElementReader.GetXPath(element),
+            XPath = ElementReader.GetXPath(element, MessageReader.RootPath),
             LineNumber = ElementReader.GetLineNumber(element),
         };
 }

@@ -1,4 +1,4 @@
-using System.Globalization;
+using SepaKit.Shared;
 
 namespace SepaKit.Validation;
 
@@ -13,9 +13,7 @@ internal sealed class XPathTracker
     public void Enter(string name)
     {
         var parent = _levels.Peek();
-        var position = parent.CountChild(name);
-        var suffix = position == 1 ? string.Empty : string.Create(CultureInfo.InvariantCulture, $"[{position}]");
-        _levels.Push(new Level($"{parent.Path}/{name}{suffix}"));
+        _levels.Push(new Level(XPathSteps.Append(parent.Path, name, parent.CountChild(name))));
     }
 
     public void Leave() => _levels.Pop();

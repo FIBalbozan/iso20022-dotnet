@@ -1,4 +1,4 @@
-using System.Globalization;
+using SepaKit.Shared;
 
 namespace SepaKit.Pain001.Rules;
 
@@ -9,11 +9,11 @@ internal static class MessagePaths
     public const string GroupHeader = Root + "/GrpHdr";
 
     public static IEnumerable<(PaymentBatch Batch, string Path)> BatchesWithPath(this Pain001Message message) =>
-        message.Batches.Select((batch, index) => (batch, Repeated($"{Root}/PmtInf", index)));
+        message.Batches.Select((batch, index) => (batch, XPathSteps.Append(Root, "PmtInf", index + 1)));
 
     public static IEnumerable<(CreditTransfer Transfer, string Path)> TransfersWithPath(this Pain001Message message) =>
         message.BatchesWithPath().SelectMany(item =>
-            item.Batch.Transfers.Select((transfer, index) => (transfer, Repeated($"{item.Path}/CdtTrfTxInf", index))));
+            item.Batch.Transfers.Select((transfer, index) => (transfer, XPathSteps.Append(item.Path, "CdtTrfTxInf", index + 1))));
 
     public static IEnumerable<(Party Party, string Path)> PartiesWithPath(this Pain001Message message)
     {
@@ -69,7 +69,7 @@ internal static class MessagePaths
             var references = transfer.Remittance?.CreditorReferences ?? [];
             for (var i = 0; i < references.Count; i++)
             {
-                yield return (references[i].Value, Repeated(path + "/RmtInf/Strd", i) + "/CdtrRefInf/Ref");
+                yield return (references[i].Value, XPathSteps.Append(path + "/RmtInf", "Strd", i + 1) + "/CdtrRefInf/Ref");
             }
         }
 
@@ -103,7 +103,7 @@ internal static class MessagePaths
             var texts = transfer.Remittance?.Texts ?? [];
             for (var i = 0; i < texts.Count; i++)
             {
-                yield return (texts[i], Repeated(path + "/RmtInf/Ustrd", i));
+                yield return (texts[i], XPathSteps.Append(path + "/RmtInf", "Ustrd", i + 1));
             }
         }
     }
@@ -121,11 +121,8 @@ internal static class MessagePaths
             (address.BuildingNumber, path + "/BldgNb"),
             (address.PostCode, path + "/PstCd"),
             (address.TownName, path + "/TwnNm"),
-            .. address.Lines.Select((line, index) => ((string?)line, Repeated(path + "/AdrLine", index))),
+            .. address.Lines.Select((line, index) => ((string?)line, XPathSteps.Append(path, "AdrLine", index + 1))),
         ];
         return parts.Where(part => part.Text is not null).Select(part => (part.Text!, part.Path));
     }
-
-    private static string Repeated(string path, int index) =>
-        index == 0 ? path : string.Create(CultureInfo.InvariantCulture, $"{path}[{index + 1}]");
 }

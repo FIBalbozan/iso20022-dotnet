@@ -5,8 +5,8 @@ namespace SepaKit.Pain001.Rules;
 internal static class BuiltInRules
 {
     /// <summary>Creates an editable set with all built-in rules.</summary>
-    public static RuleSet<Pain001Message> Create() =>
-        new RuleSet<Pain001Message>()
+    public static RuleSet<IValidationRule<Pain001Message>> Create() =>
+        new RuleSet<IValidationRule<Pain001Message>>()
             .Add(new TransactionCountRule())
             .Add(new ControlSumRule())
             .Add(new IdentifierLengthRule())

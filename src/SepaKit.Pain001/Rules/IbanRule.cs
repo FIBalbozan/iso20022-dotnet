@@ -24,15 +24,6 @@ internal sealed class IbanRule() : Rule(Pain001RuleCodes.Iban)
         }
 
         _ = Iban.TryParse(account.Value, out _, out var error);
-        return Issue(path + "/Id/IBAN", Describe(error));
+        return Issue(path + "/Id/IBAN", Iban.Describe(error));
     }
-
-    // The account number is personal data, so it is not part of the message.
-    private static string Describe(IbanError error) => error switch
-    {
-        IbanError.UnknownCountry => "The country code of the IBAN is not known.",
-        IbanError.InvalidLength => "The IBAN does not have the length its country uses.",
-        IbanError.InvalidChecksum => "The check digits of the IBAN are wrong.",
-        _ => "The IBAN is not a country code and two check digits followed by letters and digits.",
-    };
 }
