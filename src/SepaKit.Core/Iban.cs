@@ -68,6 +68,19 @@ public sealed record Iban : IParsable<Iban>
         IFormatProvider? provider,
         [MaybeNullWhen(false)] out Iban result) => TryParse(s, out result);
 
+    /// <summary>Describes an error for people, without repeating the account number.</summary>
+    public static string Describe(IbanError error) => error switch
+    {
+        IbanError.None => "The IBAN is valid.",
+        IbanError.Empty => "The IBAN is empty.",
+        IbanError.InvalidStructure =>
+            "An IBAN must be a country code and two check digits followed by letters and digits.",
+        IbanError.UnknownCountry => "The country code of the IBAN is not in the IBAN registry.",
+        IbanError.InvalidLength => "The IBAN does not have the length its country uses.",
+        IbanError.InvalidChecksum => "The check digits of the IBAN are wrong.",
+        _ => "The IBAN is not valid.",
+    };
+
     /// <summary>Returns the electronic format, for example <c>DE89370400440532013000</c>.</summary>
     public override string ToString() => Value;
 
@@ -143,15 +156,4 @@ public sealed record Iban : IParsable<Iban>
 
         return remainder == 1;
     }
-
-    private static string Describe(IbanError error) => error switch
-    {
-        IbanError.Empty => "The IBAN is empty.",
-        IbanError.InvalidStructure =>
-            "An IBAN must be a country code and two check digits followed by letters and digits.",
-        IbanError.UnknownCountry => "The country code of the IBAN is not in the IBAN registry.",
-        IbanError.InvalidLength => "The IBAN does not have the length its country uses.",
-        IbanError.InvalidChecksum => "The check digits of the IBAN are wrong.",
-        _ => "The IBAN is not valid.",
-    };
 }

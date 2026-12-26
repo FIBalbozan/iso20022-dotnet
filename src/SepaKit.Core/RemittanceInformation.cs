@@ -1,4 +1,4 @@
-namespace SepaKit.Pain001;
+namespace SepaKit;
 
 /// <summary>What a payment is for (<c>RmtInf</c>). SEPA allows either one text or one creditor reference.</summary>
 public sealed record RemittanceInformation

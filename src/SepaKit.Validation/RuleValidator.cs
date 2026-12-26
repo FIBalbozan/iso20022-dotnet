@@ -7,7 +7,7 @@ public sealed class RuleValidator<T>
     private readonly IValidationRule<T>[] _rules;
 
     /// <summary>Creates a validator. Later changes to <paramref name="rules"/> have no effect on it.</summary>
-    public RuleValidator(RuleSet<T> rules)
+    public RuleValidator(RuleSet<IValidationRule<T>> rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
 

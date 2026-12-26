@@ -1,12 +1,16 @@
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
+using SepaKit.Shared;
 
 namespace SepaKit.Pain001.Xml;
 
 /// <summary>Maps the XML of a message to the model.</summary>
 internal static class MessageReader
 {
+    /// <summary>The path of the root element.</summary>
+    public const string RootPath = "/Document";
+
     /// <summary>The text that stands for a missing value in SEPA messages.</summary>
     public const string NotProvided = "NOTPROVIDED";
 
@@ -27,7 +31,7 @@ internal static class MessageReader
                 : throw new MessageFormatException(
                     $"The root element '{root.Name.LocalName}' in the namespace '{root.Name.NamespaceName}' is not a supported pain.001 message.")
                 {
-                    XPath = ElementReader.GetXPath(root),
+                    XPath = "/" + root.Name.LocalName,
                     LineNumber = ElementReader.GetLineNumber(root),
                 };
         }
@@ -45,7 +49,7 @@ internal static class MessageReader
     /// <param name="visited">Receives all elements that are represented in the model.</param>
     public static Pain001Message Read(XElement root, HashSet<XElement> visited)
     {
-        var initiation = new ElementReader(root, visited).Required("CstmrCdtTrfInitn");
+        var initiation = new ElementReader(root, RootPath, visited).Required("CstmrCdtTrfInitn");
         var header = initiation.Required("GrpHdr");
 
         return new Pain001Message
@@ -75,7 +79,7 @@ internal static class MessageReader
             DeclaredControlSum = batch.Optional("CtrlSum")?.Convert(XmlConvert.ToDecimal),
             ServiceLevel = ReadCode(paymentType, "SvcLvl"),
             CategoryPurpose = ReadCode(paymentType, "CtgyPurp"),
-            RequestedExecutionDate = batch.Required("ReqdExctnDt").Convert(ParseDate),
+            RequestedExecutionDate = batch.Required("ReqdExctnDt").Convert(XmlDate.Parse),
             Debtor = ReadParty(batch.Required("Dbtr")),
             DebtorAccount = ReadAccount(batch.Required("DbtrAcct")),
             DebtorAgent = ReadAgent(batch.Required("DbtrAgt")),
@@ -159,7 +163,7 @@ internal static class MessageReader
         PostCode = address.OptionalText("PstCd"),
         TownName = address.OptionalText("TwnNm"),
         Country = address.OptionalText("Ctry"),
-        Lines = [.. address.All("AdrLine").Select(line => line.Convert(text => text))],
+        Lines = [.. address.All("AdrLine").Select(line => line.Text)],
     };
 
     private static PartyId? ReadPartyId(ElementReader id)
@@ -179,7 +183,7 @@ internal static class MessageReader
 
     private static RemittanceInformation ReadRemittance(ElementReader remittance) => new()
     {
-        Texts = [.. remittance.All("Ustrd").Select(text => text.Convert(value => value))],
+        Texts = [.. remittance.All("Ustrd").Select(text => text.Text)],
         CreditorReferences =
         [
             .. remittance.All("Strd")
@@ -207,13 +211,4 @@ internal static class MessageReader
 
     private static long ParseCount(string text) =>
         long.Parse(text, NumberStyles.None, CultureInfo.InvariantCulture);
-
-    // An XML date can end with a time zone, which has no meaning for a booking day.
-    private static DateOnly ParseDate(string text)
-    {
-        const string Format = "yyyy-MM-dd";
-        var trimmed = text.Trim();
-        _ = XmlConvert.ToDateTimeOffset(trimmed);
-        return DateOnly.ParseExact(trimmed[..Math.Min(Format.Length, trimmed.Length)], Format, CultureInfo.InvariantCulture);
-    }
 }

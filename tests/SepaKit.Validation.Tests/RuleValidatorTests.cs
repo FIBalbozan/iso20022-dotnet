@@ -4,7 +4,7 @@ public class RuleValidatorTests
 {
     [Fact]
     public void Validate_NoRules_IsValid() =>
-        new RuleValidator<string>(new RuleSet<string>()).Validate("message").IsValid.ShouldBeTrue();
+        new RuleValidator<string>(new RuleSet<IValidationRule<string>>()).Validate("message").IsValid.ShouldBeTrue();
 
     [Fact]
     public void Validate_RunsEveryRuleInOrder()
@@ -57,7 +57,7 @@ public class RuleValidatorTests
     [Fact]
     public void Constructor_CopiesRules()
     {
-        var rules = new RuleSet<string>();
+        var rules = new RuleSet<IValidationRule<string>>();
         var validator = new RuleValidator<string>(rules);
 
         rules.Add(new DelegateRule("A", (_, _) => [Issue("A")]));
@@ -66,7 +66,7 @@ public class RuleValidatorTests
     }
 
     private static RuleValidator<string> CreateValidator(params DelegateRule[] rules) =>
-        new(rules.Aggregate(new RuleSet<string>(), (set, rule) => set.Add(rule)));
+        new(rules.Aggregate(new RuleSet<IValidationRule<string>>(), (set, rule) => set.Add(rule)));
 
     private static ValidationIssue Issue(string code) => new(ValidationSeverity.Error, code, "Wrong.");
 

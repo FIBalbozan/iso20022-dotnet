@@ -8,4 +8,8 @@
     <ProjectReference Include="../SepaKit.Core/SepaKit.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../Shared/XPathSteps.cs" Link="Shared/XPathSteps.cs" />
+  </ItemGroup>
+
 </Project>

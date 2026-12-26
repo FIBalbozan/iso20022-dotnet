@@ -4,13 +4,13 @@ public class RuleSetTests
 {
     [Fact]
     public void Add_KeepsOrder() =>
-        new RuleSet<string>().Add(new DelegateRule("B")).Add(new DelegateRule("A"))
+        new RuleSet<IValidationRule<string>>().Add(new DelegateRule("B")).Add(new DelegateRule("A"))
             .Rules.Select(rule => rule.Code).ShouldBe(["B", "A"]);
 
     [Fact]
     public void Add_DuplicateCode_Throws()
     {
-        var rules = new RuleSet<string>().Add(new DelegateRule("A"));
+        var rules = new RuleSet<IValidationRule<string>>().Add(new DelegateRule("A"));
 
         Should.Throw<ArgumentException>(() => rules.Add(new DelegateRule("A"))).Message.ShouldContain("'A'");
     }
@@ -19,11 +19,11 @@ public class RuleSetTests
     [InlineData("")]
     [InlineData(" ")]
     public void Add_EmptyCode_Throws(string code) =>
-        Should.Throw<ArgumentException>(() => new RuleSet<string>().Add(new DelegateRule(code)));
+        Should.Throw<ArgumentException>(() => new RuleSet<IValidationRule<string>>().Add(new DelegateRule(code)));
 
     [Fact]
     public void Disable_RemovesRule() =>
-        new RuleSet<string>().Add(new DelegateRule("A")).Add(new DelegateRule("B")).Disable("A")
+        new RuleSet<IValidationRule<string>>().Add(new DelegateRule("A")).Add(new DelegateRule("B")).Disable("A")
             .Rules.Select(rule => rule.Code).ShouldBe(["B"]);
 
     [Fact]
@@ -31,12 +31,12 @@ public class RuleSetTests
     {
         var replacement = new DelegateRule("A");
 
-        new RuleSet<string>().Add(new DelegateRule("A")).Disable("A").Add(replacement)
+        new RuleSet<IValidationRule<string>>().Add(new DelegateRule("A")).Disable("A").Add(replacement)
             .Rules.ShouldBe([replacement]);
     }
 
     [Fact]
     public void Disable_UnknownCode_Throws() =>
-        Should.Throw<ArgumentException>(() => new RuleSet<string>().Add(new DelegateRule("A")).Disable("a"))
+        Should.Throw<ArgumentException>(() => new RuleSet<IValidationRule<string>>().Add(new DelegateRule("A")).Disable("a"))
             .Message.ShouldContain("'a'");
 }
