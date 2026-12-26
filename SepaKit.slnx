@@ -6,6 +6,9 @@
     <File Path="global.json" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/SepaKit.Sample/SepaKit.Sample.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/SepaKit.Camt053/SepaKit.Camt053.csproj" />
     <Project Path="src/SepaKit.Cli/SepaKit.Cli.csproj" />
