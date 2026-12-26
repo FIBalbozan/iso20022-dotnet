@@ -43,6 +43,9 @@ jobs:
           --results-directory TestResults
           --coverlet --coverlet-output-format cobertura
 
+      - name: Pack
+        run: dotnet pack --configuration Release --no-build --output artifacts
+
       - name: Run the sample
         run: dotnet run --project samples/SepaKit.Sample --configuration Release --framework net10.0 --no-build
 
