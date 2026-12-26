@@ -126,6 +126,23 @@ public class Camt053ValidatorTests
     [InlineData("<Document/>")]
     public void Validate_OtherDocument_ReportsIssue(string xml) => Validate(xml).ShouldHaveSingleItem();
 
+    [Theory]
+    [InlineData("2030-01-16Z")]
+    [InlineData("2030-01-16+01:00")]
+    [InlineData(" 2030-01-16 ")]
+    public void Validate_DateWithTimeZoneOrSpaces_IsAccepted(string date) =>
+        Validate(CreateWithDate(date)).ShouldBeEmpty();
+
+    [Fact]
+    public void Validate_DateThatFollowsTheSchemaButIsOutOfRange_ReportsIssue()
+    {
+        var issue = Validate(CreateWithDate("0001-01-01+14:00")).ShouldHaveSingleItem();
+
+        issue.Code.ShouldBe(Camt053RuleCodes.UnsupportedContent);
+        issue.XPath.ShouldBe(Statement + "/Bal/Dt/Dt");
+        issue.LineNumber.ShouldBe(6);
+    }
+
     [Fact]
     public void Validate_StartsAtCurrentPosition()
     {
@@ -157,6 +174,10 @@ public class Camt053ValidatorTests
         issues.Select(issue => (issue.Code, issue.XPath)).ShouldBe([("BANK-001", Statement + "/Ntry/Amt")]);
         issues[0].LineNumber.ShouldNotBeNull();
     }
+
+    private static string CreateWithDate(string date) =>
+        TestData.Message(TestData.Balance("OPBD", "1"), TestData.Balance("CLBD", "1"))
+            .Replace("<Dt>2030-01-16<", $"<Dt>{date}<", StringComparison.Ordinal);
 
     private static IReadOnlyList<ValidationIssue> Validate(string xml) =>
         Validator.Validate(TestData.ToStream(xml)).Issues;

@@ -12,7 +12,16 @@ internal static class XmlDate
     public static DateOnly Parse(string text)
     {
         var trimmed = text.Trim();
-        _ = XmlConvert.ToDateTimeOffset(trimmed);
+        try
+        {
+            _ = XmlConvert.ToDateTimeOffset(trimmed);
+        }
+        catch (ArgumentOutOfRangeException exception)
+        {
+            // For example 0001-01-01+14:00, which is before the year 1 in UTC.
+            throw new FormatException("The date is out of range.", exception);
+        }
+
         return DateOnly.ParseExact(trimmed[..Math.Min(Format.Length, trimmed.Length)], Format, CultureInfo.InvariantCulture);
     }
 }
