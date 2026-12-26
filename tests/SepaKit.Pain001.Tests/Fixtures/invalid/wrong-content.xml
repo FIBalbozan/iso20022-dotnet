@@ -70,9 +70,9 @@
         <Cdtr>
           <Nm>Example B.V.</Nm>
           <PstlAdr>
+            <TwnNm>Amsterdam</TwnNm>
             <Ctry>NL</Ctry>
-            <AdrLine>Damrak 1</AdrLine>
-            <AdrLine>1012 LG Amsterdam</AdrLine>
+            <AdrLine>Damrak 1, 1012 LG</AdrLine>
           </PstlAdr>
         </Cdtr>
         <CdtrAcct>

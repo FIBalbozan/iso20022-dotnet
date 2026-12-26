@@ -54,7 +54,7 @@ public class RuleTests
     [Fact]
     public void CharacterSet_UnsupportedCharacter_IsReported()
     {
-        var address = new PostalAddress { StreetName = "Straße", Lines = ["ok", "Köln"] };
+        var address = new PostalAddress { StreetName = "Straße", TownName = "Berlin", Country = "DE", Lines = ["ok", "Köln"] };
 
         ShouldReport(ChangeSecond(t => t with { Creditor = new Party { Name = "Müller" } }), Pain001RuleCodes.CharacterSet, Second + "/Cdtr/Nm");
         ShouldReport(ChangeSecond(t => t with { Remittance = RemittanceInformation.FromText("A&B") }), Pain001RuleCodes.CharacterSet, Second + "/RmtInf/Ustrd");
@@ -195,11 +195,31 @@ public class RuleTests
     [Fact]
     public void Lengths_TooLong_AreReported()
     {
-        var threeLines = new Party { Name = "X", Address = new PostalAddress { Lines = ["1", "2", "3"] } };
+        var threeLines = new Party { Name = "X", Address = new PostalAddress { TownName = "Berlin", Country = "DE", Lines = ["1", "2", "3"] } };
 
         ShouldPass(ChangeSecond(t => t with { Creditor = new Party { Name = new string('A', 70) } }));
         ShouldReport(ChangeSecond(t => t with { Creditor = new Party { Name = new string('A', 71) } }), Pain001RuleCodes.NameLength, Second + "/Cdtr/Nm");
         ShouldReport(ChangeSecond(t => t with { Creditor = threeLines }), Pain001RuleCodes.AddressLines, Second + "/Cdtr/PstlAdr/AdrLine[3]");
+    }
+
+    [Theory]
+    [InlineData("Berlin", "DE", true)]
+    [InlineData("Berlin", null, false)]
+    [InlineData(null, "DE", false)]
+    public void Address_WithoutTownOrCountry_IsOnlyAWarning(string? town, string? country, bool complete)
+    {
+        var address = new PostalAddress { TownName = town, Country = country, Lines = ["Hauptstrasse 1"] };
+        var message = ChangeSecond(t => t with { Creditor = new Party { Name = "X", Address = address } });
+
+        if (complete)
+        {
+            ShouldPass(message);
+        }
+        else
+        {
+            ShouldReport(message, Pain001RuleCodes.UnstructuredAddress, Second + "/Cdtr/PstlAdr")
+                .Severity.ShouldBe(ValidationSeverity.Warning);
+        }
     }
 
     [Fact]

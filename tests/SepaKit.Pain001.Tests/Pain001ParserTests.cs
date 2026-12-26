@@ -57,7 +57,7 @@ public class Pain001ParserTests
                     Creditor = new Party
                     {
                         Name = "Example B.V.",
-                        Address = new PostalAddress { Country = "NL", Lines = ["Damrak 1", "1012 LG Amsterdam"] },
+                        Address = new PostalAddress { TownName = "Amsterdam", Country = "NL", Lines = ["Damrak 1, 1012 LG"] },
                     },
                     CreditorAccount = AccountId.FromIban(TestData.DutchIban),
                     Purpose = "SUPP",

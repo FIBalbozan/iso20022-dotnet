@@ -58,6 +58,9 @@ public static class Pain001RuleCodes
     /// <summary>Addresses have at most two address lines.</summary>
     public const string AddressLines = "PTY-003";
 
+    /// <summary>Addresses have a town name and a country, as SEPA plans to require. Reported as a warning.</summary>
+    public const string UnstructuredAddress = "PTY-004";
+
     /// <summary>A transfer has either one remittance text of at most 140 characters or one creditor reference.</summary>
     public const string Remittance = "RMT-001";
 
