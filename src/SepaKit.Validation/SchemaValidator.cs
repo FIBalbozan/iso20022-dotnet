@@ -3,7 +3,7 @@ using System.Xml.Schema;
 
 namespace SepaKit.Validation;
 
-/// <summary>Checks XML against an XML schema (XSD). It is safe to share between threads.</summary>
+/// <summary>Checks XML against XML schemas (XSD). It is safe to share between threads.</summary>
 /// <remarks>
 /// The XML is read as a stream and is never loaded completely. DTDs are rejected and external
 /// resources are never loaded, so untrusted files can be checked.
@@ -12,17 +12,29 @@ public sealed class SchemaValidator
 {
     private readonly XmlSchemaSet _schemas;
 
-    /// <summary>Creates a validator from an XSD.</summary>
-    /// <param name="schema">The XSD. It must not depend on other files.</param>
-    /// <exception cref="XmlException">The XSD is not well-formed XML.</exception>
-    /// <exception cref="XmlSchemaException">The XSD is not a valid schema.</exception>
-    public SchemaValidator(Stream schema)
+    /// <summary>Creates a validator from one or more XSDs.</summary>
+    /// <param name="schemas">
+    /// The XSDs, for example one for each version of a message. Each must have its own namespace, which
+    /// selects the XSD for a document, and must not depend on other files.
+    /// </param>
+    /// <exception cref="ArgumentException">There is no XSD.</exception>
+    /// <exception cref="XmlException">An XSD is not well-formed XML.</exception>
+    /// <exception cref="XmlSchemaException">An XSD is not a valid schema.</exception>
+    public SchemaValidator(params Stream[] schemas)
     {
-        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentNullException.ThrowIfNull(schemas);
+        if (schemas.Length == 0)
+        {
+            throw new ArgumentException("At least one schema is required.", nameof(schemas));
+        }
 
-        using var reader = XmlReader.Create(schema, CreateSecureSettings());
         _schemas = new XmlSchemaSet { XmlResolver = null };
-        _schemas.Add(null, reader);
+        foreach (var schema in schemas)
+        {
+            using var reader = XmlReader.Create(schema, CreateSecureSettings());
+            _schemas.Add(null, reader);
+        }
+
         _schemas.Compile();
     }
 
