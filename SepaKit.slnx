@@ -13,6 +13,7 @@
     <Project Path="src/SepaKit.Validation/SepaKit.Validation.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/SepaKit.Camt053.Tests/SepaKit.Camt053.Tests.csproj" />
     <Project Path="tests/SepaKit.Core.Tests/SepaKit.Core.Tests.csproj" />
     <Project Path="tests/SepaKit.Pain001.Tests/SepaKit.Pain001.Tests.csproj" />
     <Project Path="tests/SepaKit.Validation.Tests/SepaKit.Validation.Tests.csproj" />
