@@ -79,7 +79,7 @@ internal static class MessageReader
             DeclaredControlSum = batch.Optional("CtrlSum")?.Convert(XmlConvert.ToDecimal),
             ServiceLevel = ReadCode(paymentType, "SvcLvl"),
             CategoryPurpose = ReadCode(paymentType, "CtgyPurp"),
-            RequestedExecutionDate = batch.Required("ReqdExctnDt").Convert(ParseDate),
+            RequestedExecutionDate = batch.Required("ReqdExctnDt").Convert(XmlDate.Parse),
             Debtor = ReadParty(batch.Required("Dbtr")),
             DebtorAccount = ReadAccount(batch.Required("DbtrAcct")),
             DebtorAgent = ReadAgent(batch.Required("DbtrAgt")),
@@ -211,13 +211,4 @@ internal static class MessageReader
 
     private static long ParseCount(string text) =>
         long.Parse(text, NumberStyles.None, CultureInfo.InvariantCulture);
-
-    // An XML date can end with a time zone, which has no meaning for a booking day.
-    private static DateOnly ParseDate(string text)
-    {
-        const string Format = "yyyy-MM-dd";
-        var trimmed = text.Trim();
-        _ = XmlConvert.ToDateTimeOffset(trimmed);
-        return DateOnly.ParseExact(trimmed[..Math.Min(Format.Length, trimmed.Length)], Format, CultureInfo.InvariantCulture);
-    }
 }

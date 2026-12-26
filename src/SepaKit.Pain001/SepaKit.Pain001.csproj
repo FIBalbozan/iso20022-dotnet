@@ -16,6 +16,7 @@
     <Compile Include="../Shared/ElementReader.cs" Link="Shared/ElementReader.cs" />
     <Compile Include="../Shared/LineNumberIndex.cs" Link="Shared/LineNumberIndex.cs" />
     <Compile Include="../Shared/XPathSteps.cs" Link="Shared/XPathSteps.cs" />
+    <Compile Include="../Shared/XmlDate.cs" Link="Shared/XmlDate.cs" />
   </ItemGroup>
 
 </Project>

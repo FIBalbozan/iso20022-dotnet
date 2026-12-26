@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Streaming reader and validator for ISO 20022 camt.053 messages (bank to customer statement).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SepaKit.Validation/SepaKit.Validation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../../schemas/camt.053.001.02.xsd" LogicalName="camt.053.001.02.xsd" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/ElementReader.cs" Link="Shared/ElementReader.cs" />
+    <Compile Include="../Shared/LineNumberIndex.cs" Link="Shared/LineNumberIndex.cs" />
+    <Compile Include="../Shared/XPathSteps.cs" Link="Shared/XPathSteps.cs" />
+    <Compile Include="../Shared/XmlDate.cs" Link="Shared/XmlDate.cs" />
+  </ItemGroup>
+
+</Project>
