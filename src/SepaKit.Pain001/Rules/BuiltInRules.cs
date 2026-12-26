@@ -23,6 +23,7 @@ internal static class BuiltInRules
             .Add(new RequiredPartiesRule())
             .Add(new NameLengthRule())
             .Add(new AddressLinesRule())
+            .Add(new UnstructuredAddressRule())
             .Add(new RemittanceRule())
             .Add(new CharacterSetRule());
 }
